@@ -1,0 +1,68 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id                   Int       @id @default(autoincrement())
+  title                String
+  description          String
+  category             String
+  price                Float
+  discountPercentage   Float?
+  rating               Float?
+  stock                Int
+  tags                 Json?          // dùng Json thay vì String[]
+  brand                String?
+  sku                  String?
+  weight               Int?
+  warrantyInformation  String?
+  shippingInformation  String?
+  availabilityStatus   String?
+  returnPolicy         String?
+  minimumOrderQuantity Int?
+  thumbnail            String?
+
+  dimensions Dimensions?
+  reviews    Review[]
+  meta       Meta?
+  images     Json?          // dùng Json để lưu array URL
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Dimensions {
+  id        Int     @id @default(autoincrement())
+  width     Float
+  height    Float
+  depth     Float
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int     @unique  
+}
+
+model Review {
+  id            Int     @id @default(autoincrement())
+  rating        Int
+  comment       String
+  date          DateTime
+  reviewerName  String
+  reviewerEmail String
+  product       Product @relation(fields: [productId], references: [id])
+  productId     Int
+}
+
+model Meta {
+  id        Int     @id @default(autoincrement())
+  createdAt DateTime
+  updatedAt DateTime
+  barcode   String
+  qrCode    String
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int     @unique   
+}
