@@ -1,4 +1,3 @@
-// prisma/schema.prisma
 generator client {
   provider = "prisma-client-js"
 }
@@ -17,7 +16,7 @@ model Product {
   discountPercentage   Float?
   rating               Float?
   stock                Int
-  tags                 Json?          // dùng Json thay vì String[]
+  tags                 Json?          // JSON thay cho String[]
   brand                String?
   sku                  String?
   weight               Int?
@@ -27,42 +26,51 @@ model Product {
   returnPolicy         String?
   minimumOrderQuantity Int?
   thumbnail            String?
+  images               Json?          // mảng URL ảnh
 
-  dimensions Dimensions?
-  reviews    Review[]
-  meta       Meta?
-  images     Json?          // dùng Json để lưu array URL
+  // Gom Dimensions vào Product
+  width                Float?
+  height               Float?
+  depth                Float?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
+  // Gom Meta vào Product
+  barcode              String?
+  qrCode               String?
 
-model Dimensions {
-  id        Int     @id @default(autoincrement())
-  width     Float
-  height    Float
-  depth     Float
-  product   Product @relation(fields: [productId], references: [id])
-  productId Int     @unique  
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  // Review vẫn tách riêng
+  reviews              Review[]
 }
 
 model Review {
   id            Int     @id @default(autoincrement())
   rating        Int
   comment       String
-  date          DateTime
+  date          DateTime @default(now())
   reviewerName  String
   reviewerEmail String
   product       Product @relation(fields: [productId], references: [id])
   productId     Int
 }
 
-model Meta {
-  id        Int     @id @default(autoincrement())
-  createdAt DateTime
-  updatedAt DateTime
-  barcode   String
-  qrCode    String
-  product   Product @relation(fields: [productId], references: [id])
-  productId Int     @unique   
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  fullName   String?
+  email      String?   @unique
+  phone      String?  @unique
+  password   String?                
+  address    String?
+  age        Int?
+  gender     String?
+  avatar     String?
+  role     Role   @default(USER)         
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
